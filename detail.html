@@ -1,1 +1,47 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Detail | StudyAbroad Navigator</title><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"></head><body><header><nav><a href="index.html">← Back</a><a href="index.html">StudyAbroad Navigator</a></nav></header><main><div id="detail"></div><section id="cost"></section><section id="climate"></section></main><script type="module" src="js/ui/detail.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail | StudyAbroad Navigator</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a href="index.html">← Back to Search</a>
+      <a href="index.html">StudyAbroad Navigator</a>
+    </nav>
+  </header>
+
+  <main>
+    <p id="status" role="status"></p>
+
+    <section id="detail"></section>
+
+    <section id="cost">
+      <h2>Estimated Cost in Naira</h2>
+      <p>Tuition is an estimate. Enter the real tuition from the university website to convert it.</p>
+      <form id="costForm">
+        <label for="tuitionInput">Tuition in local currency</label>
+        <input id="tuitionInput" type="number" min="0" value="20000">
+        <button type="submit">Convert to Naira</button>
+      </form>
+      <p id="costResult"></p>
+      <p id="costNote"></p>
+    </section>
+
+    <section id="climate">
+      <h2>Climate</h2>
+      <div id="weather"></div>
+    </section>
+
+    <button id="saveBtn">Save to Shortlist</button>
+  </main>
+
+  <footer><p>Estimates only. Check official university websites for fees.</p></footer>
+  <script type="module" src="js/ui/detail.js"></script>
+</body>
+</html>
