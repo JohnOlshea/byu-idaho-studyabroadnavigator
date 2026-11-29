@@ -14,28 +14,34 @@
     <nav aria-label="Main navigation">
       <a href="index.html" class="logo">StudyAbroad Navigator</a>
       <ul>
-        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html" aria-current="page">Home</a></li>
         <li><a href="compare.html">Compare</a></li>
         <li><a href="shortlist.html">Saved <span id="savedCount">0</span></a></li>
         <li><a href="planner.html">Planner</a></li>
       </ul>
     </nav>
   </header>
+
   <main>
     <section class="hero">
       <h1>Find where you will study abroad</h1>
       <p>Compare universities, cost in Naira, and climate — before you apply.</p>
+
       <form id="searchForm">
         <label for="searchInput">Search by university or country</label>
-        <input id="searchInput" type="search" placeholder="e.g. Canada, Toronto...">
+        <input id="searchInput" type="search" placeholder="e.g. Canada, Toronto, University of Alberta" autocomplete="off">
         <button type="submit">Search</button>
       </form>
+
+      <p>Try: <button type="button" class="chip" data-q="Canada">Canada</button> <button type="button" class="chip" data-q="Germany">Germany</button> <button type="button" class="chip" data-q="United Kingdom">United Kingdom</button></p>
     </section>
+
     <section aria-live="polite">
-      <div id="status"></div>
+      <p id="status" role="status"></p>
       <div id="results" class="grid"></div>
     </section>
   </main>
+
   <footer><p>Estimates only. Check official university websites for fees.</p></footer>
   <script type="module" src="js/ui/render.js"></script>
 </body>
