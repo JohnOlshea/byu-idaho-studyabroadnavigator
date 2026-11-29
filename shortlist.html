@@ -1,1 +1,39 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Saved | StudyAbroad Navigator</title><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"></head><body><header><nav><a href="index.html">StudyAbroad Navigator</a></nav></header><main><h1>Saved Shortlist</h1><div id="shortlist"></div><button id="copyBtn">Copy Summary</button></main><script type="module" src="js/ui/shortlist.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved | StudyAbroad Navigator</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a href="index.html" class="logo">StudyAbroad Navigator</a>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="compare.html">Compare</a></li>
+        <li><a href="shortlist.html" aria-current="page">Saved <span id="savedCount">0</span></a></li>
+        <li><a href="planner.html">Planner</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Saved Shortlist</h1>
+    <p id="status" role="status"></p>
+    <div id="shortlist" class="grid"></div>
+
+    <div id="actions" style="margin-top:1.5rem;">
+      <button id="copyBtn">Copy Summary</button>
+      <button id="clearBtn" style="background:#fff;color:var(--navy);border:1px solid var(--border);">Clear All</button>
+    </div>
+    <p id="copyStatus" role="status"></p>
+  </main>
+
+  <footer><p>Estimates only. Check official university websites for fees.</p></footer>
+  <script type="module" src="js/ui/shortlist.js"></script>
+</body>
+</html>
