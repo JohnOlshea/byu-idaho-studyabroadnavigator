@@ -1,12 +1,12 @@
 // Universities API (Hipolabs) - W5-01
 // Hipolabs only serves over http and requires a ?name= query.
-export async function searchUniversities(country = '', name = '') {
-  const query = name.trim() || 'a';
+export async function searchUniversities(country = "", name = "") {
+  const query = name.trim() || "a";
   const params = new URLSearchParams({ name: query });
-  if (country) params.set('country', country);
+  if (country) params.set("country", country);
 
   const res = await fetch(`http://universities.hipolabs.com/search?${params}`);
-  if (!res.ok) throw new Error('Universities API failed');
+  if (!res.ok) throw new Error("Universities API failed");
 
   const data = await res.json();
 
@@ -18,9 +18,9 @@ export async function searchUniversities(country = '', name = '') {
   return filtered.map(u => ({
     name: u.name,
     country: u.country,
-    alphaCode: u.alpha_two_code || '',
+    alphaCode: u.alpha_two_code || "",
     domains: u.domains || [],
-    webPages: u['web_pages'] || [],
-    state: u['state-province'] || ''
+    webPages: u["web_pages"] || [],
+    state: u["state-province"] || ""
   }));
 }
