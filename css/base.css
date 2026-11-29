@@ -1,0 +1,6 @@
+/* base.css - variables, reset, typography */
+:root{--navy:#0F2A44;--teal:#0E9A8B;--gold:#F2B705;--bg:#F6F7F9;--text:#1A1A1A;--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:var(--navy)} button{cursor:pointer}
+@media (max-width:640px){body{font-size:15px}}
