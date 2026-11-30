@@ -5,7 +5,7 @@ export async function searchUniversities(country = "", name = "") {
   const params = new URLSearchParams({ name: query });
   if (country) params.set("country", country);
 
-  const res = await fetch(`http://universities.hipolabs.com/search?${params}`);
+  const res = await fetch(`https://universities.hipolabs.com/search?${params}`);
   if (!res.ok) throw new Error("Universities API failed");
 
   const data = await res.json();
