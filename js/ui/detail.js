@@ -46,9 +46,29 @@ async function loadCountry() {
     // for GitHub Pages origin, so direct fetch is blocked. Route through
     // AllOrigins HTTPS proxy — same REST Countries JSON, just with CORS headers.
     const restUrl = `https://restcountries.com/v3.1/name/${encodeURIComponent(countryName)}?fullText=true`;
-    const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(restUrl)}`);
-    if (!res.ok) throw new Error("Country not found");
-    const data = await res.json();
+
+    // Try in order: 1) AllOrigins  2) corsproxy.io  3) direct
+    // Different proxies work for different APIs — one of them will get through.
+    const attempts = [
+      `https://api.allorigins.win/raw?url=${encodeURIComponent(restUrl)}`,
+      `https://corsproxy.io/?url=${encodeURIComponent(restUrl)}`,
+      restUrl
+    ];
+
+    let data = null;
+    for (const url of attempts) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const json = await res.json();
+        if (Array.isArray(json) && json[0]) { data = json; break; }
+      } catch {
+        // try next proxy
+      }
+    }
+    if (!data) throw new Error("Country not found");
+
+
     currentCountry = data[0];
 
     const capital = currentCountry.capital?.[0] || "—";
