@@ -1,1 +1,51 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Compare | StudyAbroad Navigator</title><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"></head><body><header><nav><a href="index.html">StudyAbroad Navigator</a></nav></header><main><h1>Compare</h1><div id="compareTable"></div></main><script type="module" src="js/ui/compare.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare | StudyAbroad Navigator</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <style>
+    .compare-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+    th, td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--navy); color: #fff; }
+    th:first-child { background: #F0F2F5; color: var(--text); width: 160px; }
+    .picker { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+    .picker label { background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 0.5rem 0.9rem; cursor: pointer; }
+    .picker label:has(input:checked) { background: var(--navy); color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a href="index.html" class="logo">StudyAbroad Navigator</a>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="compare.html" aria-current="page">Compare</a></li>
+        <li><a href="shortlist.html">Saved <span id="savedCount">0</span></a></li>
+        <li><a href="planner.html">Planner</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Compare Universities</h1>
+    <p>Pick 2 or 3 saved universities to compare side-by-side.</p>
+    <p id="status" role="status"></p>
+
+    <div id="picker" class="picker"></div>
+    <button id="compareBtn">Compare Selected</button>
+
+    <div class="compare-wrap" style="margin-top:1.5rem;">
+      <div id="compareTable"></div>
+    </div>
+    <p id="compareNote"></p>
+  </main>
+
+  <footer><p>Estimates only. Check official university websites for fees.</p></footer>
+  <script type="module" src="js/ui/compare.js"></script>
+</body>
+</html>

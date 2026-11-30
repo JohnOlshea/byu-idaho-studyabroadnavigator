@@ -12,7 +12,10 @@ export default [
         fetch: "readonly",
         console: "readonly",
         location: "readonly",
-        URLSearchParams: "readonly"
+        URLSearchParams: "readonly",
+        navigator: "readonly",
+        confirm: "readonly",
+        alert: "readonly"
       }
     },
     rules: {
