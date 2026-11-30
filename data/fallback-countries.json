@@ -1,1 +1,20 @@
-[{"name":"Canada","capital":"Ottawa","currency":"Canadian Dollar","currencyCode":"CAD"},{"name":"Germany","capital":"Berlin","currency":"Euro","currencyCode":"EUR"},{"name":"United Kingdom","capital":"London","currency":"Pound Sterling","currencyCode":"GBP"}]
+[
+    {
+        "name": "Canada",
+        "capital": "Ottawa",
+        "currency": "Canadian Dollar",
+        "currencyCode": "CAD"
+    },
+    {
+        "name": "Germany",
+        "capital": "Berlin",
+        "currency": "Euro",
+        "currencyCode": "EUR"
+    },
+    {
+        "name": "United Kingdom",
+        "capital": "London",
+        "currency": "Pound Sterling",
+        "currencyCode": "GBP"
+    }
+]

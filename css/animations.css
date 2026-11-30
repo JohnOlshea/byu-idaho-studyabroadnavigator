@@ -1,54 +1,61 @@
-/* Animations + Loading Skeletons - W7-01 - FIXED hover */
+/* ==========================================================================
+   StudyAbroad Navigator — animations.css
+   Only purposeful motion: page entry, card entry, hover lift, press feel,
+   and loading shimmer. Respects prefers-reduced-motion.
+   ========================================================================== */
 
-/* Page fade-in */
+/* Page fades in once */
 main {
-  animation: pageIn 0.35s ease-out both;
+  animation: page-in 0.35s ease-out both;
 }
-@keyframes pageIn {
+
+@keyframes page-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Cards fade + rise when they appear */
+/* Cards rise in with a tiny stagger */
 main .card {
-  animation: cardIn 0.35s ease-out both;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: card-in 0.4s ease-out both;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
   will-change: transform;
 }
+
 main .card:nth-child(2) { animation-delay: 0.05s; }
 main .card:nth-child(3) { animation-delay: 0.1s; }
 main .card:nth-child(4) { animation-delay: 0.15s; }
-@keyframes cardIn {
+
+@keyframes card-in {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Card hover - lift slightly - stronger selector + !important to beat base.css */
 main .card:hover {
-  transform: translateY(-3px) !important;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12) !important;
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
 }
 
-/* Buttons - press feel - target all buttons */
-main button, main .btn, header button, header .btn {
-  transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+/* Buttons: subtle lift on hover, press on click */
+main button,
+main .btn,
+header button,
+header .btn {
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
-main button:hover, main .btn:hover {
-  opacity: 0.92;
+
+main button:hover,
+main .btn:hover {
   transform: translateY(-1px);
 }
-main button:active, main .btn:active {
+
+main button:active,
+main .btn:active {
   transform: scale(0.97);
 }
-main button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-}
 
-/* Loading skeleton - shimmer effect */
+/* Loading skeleton */
 .skeleton {
-  background: linear-gradient(90deg, #E2E6EB 25%, #F0F2F5 50%, #E2E6EB 75%);
+  background: linear-gradient(90deg, #e2e6eb 25%, #f0f2f5 50%, #e2e6eb 75%);
   background-size: 200% 100%;
   animation: shimmer 1.2s infinite;
   color: transparent;
@@ -61,15 +68,7 @@ main button:disabled {
   to { background-position: -200% 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* Accessibility - W7-02 */
+/* Accessibility: skip link + focus */
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -78,14 +77,30 @@ main button:disabled {
   color: #fff;
   padding: 0.75rem 1rem;
   z-index: 100;
+  border-radius: 0 0 12px 0;
 }
+
 .skip-link:focus {
   left: 1rem;
   top: 1rem;
 }
 
-/* Visible keyboard focus - never remove outline without replacing it */
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
   outline: 3px solid var(--teal);
   outline-offset: 2px;
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

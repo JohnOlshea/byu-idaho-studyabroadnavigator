@@ -1,113 +1,182 @@
-// Detail page - W5-04
-// Joins: universities (from URL) + country + currency + weather
-import { getCountry, getCountryExtras } from "../api/countries.js";
-import { getWeather } from "../api/weather.js";
-import { toNaira } from "../api/currency.js";
-import { formatNaira } from "../utils/format.js";
+// Detail — country info + weather + cost in Naira + save to shortlist
+// Reads ?country=...&name=... from the URL.
 import { Store } from "../state/store.js";
 
-const detail = document.getElementById("detail");
 const status = document.getElementById("status");
+const detailEl = document.getElementById("detail");
 const weatherEl = document.getElementById("weather");
+const costForm = document.getElementById("costForm");
+const tuitionInput = document.getElementById("tuitionInput");
 const costResult = document.getElementById("costResult");
 const costNote = document.getElementById("costNote");
 const saveBtn = document.getElementById("saveBtn");
 
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(window.location.search);
 const countryName = params.get("country") || "";
 const uniName = params.get("name") || "";
 
+const store = new Store("studyabroad-shortlist", []);
+
+// --- Saved badge: show the real count when the page loads ---
+const savedCount = document.getElementById("savedCount");
+if (savedCount) savedCount.textContent = store.all().length;
+
+let currencyCode = "USD";
+let currencySymbol = "$";
 let currentCountry = null;
 
-async function load() {
-  if (!countryName || !uniName) {
-    status.textContent = "No university selected. Go back and pick one.";
+function updateSaveButton() {
+  const alreadySaved = store.all().some(
+    (item) => item.name === uniName && item.country === countryName
+  );
+  saveBtn.textContent = alreadySaved ? "Saved ✓" : "Save to Shortlist";
+  saveBtn.disabled = alreadySaved;
+}
+
+async function loadCountry() {
+  if (!countryName) {
+    status.textContent = "No university selected. Go back to Home and pick one.";
     return;
   }
 
-  status.textContent = "Loading...";
-  detail.innerHTML = "<div class=\"card skeleton\">Loading</div>";
+  status.textContent = `Loading details for ${uniName || countryName}...`;
 
   try {
-    // All 3 in parallel - faster than one-by-one
-    const [country, extras] = await Promise.all([
-      getCountry(countryName),
-      getCountryExtras(countryName)
-    ]);
-    currentCountry = { ...country, ...extras };
+    const res = await fetch(
+      `https://restcountries.com/v3.1/name/${encodeURIComponent(countryName)}?fullText=true`
+    );
+    if (!res.ok) throw new Error("Country not found");
+    const data = await res.json();
+    currentCountry = data[0];
 
-    detail.innerHTML = `
-      <article class="card">
-        ${extras.flag ? `<img src="${extras.flag}" alt="Flag of ${country.name}" width="80">` : ""}
-        <h1>${uniName}</h1>
-        <p>${country.capital ? `Capital: ${country.capital} • ` : ""}${country.name}</p>
-        <p>Region: ${country.region || "—"} • Income: ${country.incomeLevel || "—"}</p>
-        <p>Currency: ${extras.currency || extras.currencyCode || "—"} (${extras.currencyCode || "—"})</p>
-        <p><a href="index.html">← Back to search</a></p>
-      </article>
-    `;
-    status.textContent = "";
+    const capital = currentCountry.capital?.[0] || "—";
+    const region = currentCountry.region || "—";
+    const population = currentCountry.population
+      ? currentCountry.population.toLocaleString("en-NG")
+      : "—";
 
-    // Weather - only if we have coordinates
-    if (country.latitude != null && country.longitude != null) {
-      try {
-        const w = await getWeather(country.latitude, country.longitude);
-        const temp = w.current?.temperature_2m;
-        weatherEl.innerHTML = `
-          <p>Right now in ${country.capital}: <strong>${temp}°C</strong></p>
-          <p>Today: ${w.daily?.temperature_2m_min?.[0]}°C to ${w.daily?.temperature_2m_max?.[0]}°C</p>
-          <p>${temp != null && temp < 10 ? "Pack warm clothes — it is cold." : temp < 22 ? "Pack a jacket." : "Light clothes are fine."}</p>
-        `;
-      } catch {
-        weatherEl.textContent = "Weather unavailable right now.";
-      }
-    } else {
-      weatherEl.textContent = "Weather unavailable for this country.";
+    const currencies = currentCountry.currencies || {};
+    const firstCurrencyKey = Object.keys(currencies)[0];
+    if (firstCurrencyKey) {
+      currencyCode = firstCurrencyKey;
+      currencySymbol = currencies[firstCurrencyKey].symbol || firstCurrencyKey;
     }
 
-    // Default cost: 20,000 in local currency -> Naira
-    await convertCost(20000);
+    const languages = currentCountry.languages
+      ? Object.values(currentCountry.languages).join(", ")
+      : "—";
 
-  } catch {
-    status.textContent = "Could not load details. Check your connection and try again.";
-    detail.innerHTML = "<button id=\"retryBtn\">Retry</button>";
-    document.getElementById("retryBtn").addEventListener("click", load);
+    const flag = currentCountry.flags?.png || "";
+    const flagAlt = currentCountry.flags?.alt || `Flag of ${countryName}`;
+
+    detailEl.innerHTML = `
+      <article class="card">
+        ${flag ? `<img src="${flag}" alt="${flagAlt}" width="320" height="200">` : ""}
+        <h1>${uniName || countryName}</h1>
+        <p><strong>Country:</strong> ${countryName}</p>
+        <p><strong>Capital:</strong> ${capital}</p>
+        <p><strong>Region:</strong> ${region}</p>
+        <p><strong>Population:</strong> ${population}</p>
+        <p><strong>Currency:</strong> ${currencyCode} (${currencySymbol})</p>
+        <p><strong>Languages:</strong> ${languages}</p>
+      </article>
+    `;
+
+    status.textContent = "";
+    updateSaveButton();
+    loadWeather(capital, countryName);
+  } catch (err) {
+    status.textContent = "Could not load country details. Check your connection and try again.";
+    detailEl.innerHTML = `
+      <article class="card">
+        <h1>${uniName || countryName}</h1>
+        <p>Country details are unavailable right now.</p>
+      </article>
+    `;
   }
 }
 
-async function convertCost(amount) {
-  if (!currentCountry?.currencyCode) {
-    costResult.textContent = "Currency not available for this country.";
+async function loadWeather(capital, country) {
+  if (!capital || capital === "—") {
+    weatherEl.textContent = "Weather unavailable for this capital.";
     return;
   }
+
+  weatherEl.textContent = `Loading weather for ${capital}...`;
+
   try {
-    const { naira, rate, rateDate } = await toNaira(amount, currentCountry.currencyCode);
-    costResult.textContent = `${amount.toLocaleString()} ${currentCountry.currencyCode} ≈ ${formatNaira(naira)}`;
-    costNote.textContent = `Rate: 1 ${currentCountry.currencyCode} = ${rate.toLocaleString()} NGN • Rate date: ${rateDate} • Tuition only, not living costs.`;
+    // 1. Geocode the capital to lat/lon
+    const geoRes = await fetch(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(capital)}&count=1&language=en&format=json`
+    );
+    const geoData = await geoRes.json();
+    const place = geoData.results?.[0];
+    if (!place) throw new Error("Place not found");
+
+    // 2. Fetch current weather
+    const weatherRes = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`
+    );
+    const weatherData = await weatherRes.json();
+    const current = weatherData.current;
+
+    weatherEl.innerHTML = `
+      <p><strong>${capital}, ${country}</strong></p>
+      <p>Temperature: ${Math.round(current.temperature_2m)}°C (feels like ${Math.round(current.apparent_temperature)}°C)</p>
+      <p>Humidity: ${current.relative_humidity_2m}%</p>
+      <p>Wind: ${current.wind_speed_10m} km/h</p>
+    `;
   } catch {
-    costResult.textContent = "Currency conversion unavailable right now.";
+    weatherEl.textContent = "Weather unavailable right now. Try again later.";
   }
 }
 
-document.getElementById("costForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const amount = Number(document.getElementById("tuitionInput").value);
-  if (!amount || amount < 0) {
-    costResult.textContent = "Please enter a valid tuition amount.";
+costForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const tuition = Number(tuitionInput.value);
+  if (!tuition || tuition < 0) {
+    costResult.textContent = "Enter a valid tuition amount.";
     return;
   }
-  convertCost(amount);
+
+  costResult.textContent = "Converting...";
+  costNote.textContent = "";
+
+  try {
+    const res = await fetch(`https://open.er-api.com/v6/latest/${currencyCode}`);
+    const data = await res.json();
+    const rate = data.rates?.NGN;
+    if (!rate) throw new Error("Rate not found");
+
+    const inNaira = tuition * rate;
+    costResult.textContent = `${currencySymbol}${tuition.toLocaleString("en-NG")} ≈ ₦${inNaira.toLocaleString("en-NG")}`;
+    costNote.textContent = `1 ${currencyCode} ≈ ₦${rate.toLocaleString("en-NG")} (live rate). Estimate only — check the university website for the real fee.`;
+  } catch {
+    costResult.textContent = "Could not convert right now. Check your connection.";
+    costNote.textContent = "";
+  }
 });
 
 saveBtn.addEventListener("click", () => {
-  const store = new Store("studyabroad-shortlist", []);
-  const exists = store.all().some(u => u.name === uniName && u.country === countryName);
-  if (exists) {
-    saveBtn.textContent = "Already Saved ✓";
-    return;
-  }
-  store.add({ name: uniName, country: countryName, savedAt: new Date().toISOString() });
-  saveBtn.textContent = "Saved ✓";
+  if (!uniName || !countryName) return;
+
+  const alreadySaved = store.all().some(
+    (item) => item.name === uniName && item.country === countryName
+  );
+  if (alreadySaved) return;
+
+  store.items.push({
+    name: uniName,
+    country: countryName,
+    savedAt: new Date().toISOString(),
+  });
+  store.save();
+
+  // --- Saved badge: update it immediately after saving ---
+  if (savedCount) savedCount.textContent = store.all().length;
+
+  updateSaveButton();
+  status.textContent = `${uniName} saved to your shortlist.`;
 });
 
-load();
+loadCountry();

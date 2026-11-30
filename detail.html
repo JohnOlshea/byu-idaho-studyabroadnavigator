@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="View university details, country info, live weather, currency conversion to Naira and save to your shortlist.">
+  <meta name="author" content="John Akala">
   <title>Detail | StudyAbroad Navigator</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
@@ -11,10 +12,19 @@
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to main content</a>
+
   <header>
     <nav aria-label="Main navigation">
-      <a href="index.html">← Back to Search</a>
-      <a href="index.html">StudyAbroad Navigator</a>
+      <a href="index.html" class="logo">StudyAbroad Navigator</a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-label="Open menu" aria-controls="primary-menu">
+        <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+      <ul class="nav-links" id="primary-menu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="compare.html">Compare</a></li>
+        <li><a href="shortlist.html">Saved <span id="savedCount">0</span></a></li>
+        <li><a href="planner.html">Planner</a></li>
+      </ul>
     </nav>
   </header>
 
@@ -43,7 +53,23 @@
     <button id="saveBtn">Save to Shortlist</button>
   </main>
 
-  <footer><p>Estimates only. Check official university websites for fees.</p></footer>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <a href="index.html" class="logo">StudyAbroad Navigator</a>
+        <p>Compare universities, costs in Naira, and climate — before you apply.</p>
+      </div>
+      <nav aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="compare.html">Compare</a>
+        <a href="shortlist.html">Saved</a>
+        <a href="planner.html">Planner</a>
+      </nav>
+    </div>
+    <p class="footer-note">Estimates only. Check official university websites for fees. Data from public APIs.</p>
+  </footer>
+
   <script type="module" src="js/ui/detail.js"></script>
+  <script type="module" src="js/ui/nav.js"></script>
 </body>
 </html>

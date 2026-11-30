@@ -33,7 +33,7 @@ function render() {
       <p>${u.country}</p>
       <p>Saved: ${new Date(u.savedAt).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</p>
       <a class="btn" href="detail.html?country=${encodeURIComponent(u.country)}&name=${encodeURIComponent(u.name)}">View details →</a>
-      <button class="remove-btn" data-index="${i}" style="background:#fff;color:#B00020;border:1px solid #F0C0C0;margin-top:.5rem;">Remove</button>
+      <button class="remove-btn" data-index="${i}">Remove</button>
     </article>
   `).join("");
 

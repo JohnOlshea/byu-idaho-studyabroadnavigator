@@ -4,28 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Move Planner checklist for studying abroad: passport, admission, visa, flights, housing and budget with progress tracking.">
+  <meta name="author" content="John Akala">
   <title>Move Planner | StudyAbroad Navigator</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/animations.css">
-  <style>
-    .progress-wrap { background: #E2E6EB; border-radius: 999px; height: 18px; overflow: hidden; margin: 0.75rem 0; }
-    #progressBar { height: 100%; width: 0%; background: var(--teal); transition: width 0.3s ease; }
-    .task { display: flex; gap: 0.75rem; align-items: start; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem 1rem; margin-bottom: 0.6rem; }
-    .task.done { opacity: 0.6; }
-    .task.done span { text-decoration: line-through; }
-    .task input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--teal); }
-    .task small { display: block; color: var(--muted); }
-    .task button { margin-left: auto; background: #fff; color: #B00020; border: 1px solid #F0C0C0; padding: 0.35rem 0.6rem; font-size: 0.85rem; }
-  </style>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to main content</a>
-  <a href="#main" class="skip-link">Skip to main content</a>
+
   <header>
     <nav aria-label="Main navigation">
       <a href="index.html" class="logo">StudyAbroad Navigator</a>
-      <ul>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-label="Open menu" aria-controls="primary-menu">
+        <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+      <ul class="nav-links" id="primary-menu">
         <li><a href="index.html">Home</a></li>
         <li><a href="compare.html">Compare</a></li>
         <li><a href="shortlist.html">Saved <span id="savedCount">0</span></a></li>
@@ -35,24 +29,44 @@
   </header>
 
   <main id="main">
-    <h1>Move Planner</h1>
-    <p>Your step-by-step checklist for moving abroad. Tick tasks off as you finish them.</p>
+    <div class="page-head">
+      <h1>Move Planner</h1>
+      <p>Your step-by-step checklist for moving abroad. Tick tasks off as you finish them.</p>
+    </div>
 
     <p id="progressText" role="status">0 of 0 done</p>
-    <div class="progress-wrap"><div id="progressBar"></div></div>
+    <div class="progress-wrap">
+      <div id="progressBar"></div>
+    </div>
 
-    <ul id="checklist" style="list-style:none;padding:0;"></ul>
+    <ul id="checklist" class="checklist"></ul>
 
-    <form id="addTaskForm" style="margin-top:1.25rem;display:flex;gap:.5rem;flex-wrap:wrap;">
-      <label for="newTask" style="width:100%;">Add your own task</label>
-      <input id="newTask" type="text" placeholder="e.g. Book IELTS test" style="flex:1;min-width:220px;">
+    <form id="addTaskForm" class="add-task-form">
+      <label for="newTask">Add your own task</label>
+      <input id="newTask" type="text" placeholder="e.g. Book IELTS test">
       <button type="submit">Add Task</button>
     </form>
-    <button id="resetBtn" style="margin-top:1rem;background:#fff;color:var(--navy);border:1px solid var(--border);">Reset to Default Checklist</button>
+    <button id="resetBtn" class="btn-secondary reset-btn">Reset to Default Checklist</button>
     <p id="plannerStatus" role="status"></p>
   </main>
 
-  <footer><p>Estimates only. Check official university websites for fees.</p></footer>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <a href="index.html" class="logo">StudyAbroad Navigator</a>
+        <p>Compare universities, costs in Naira, and climate — before you apply.</p>
+      </div>
+      <nav aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="compare.html">Compare</a>
+        <a href="shortlist.html">Saved</a>
+        <a href="planner.html">Planner</a>
+      </nav>
+    </div>
+    <p class="footer-note">Estimates only. Check official university websites for fees. Data from public APIs.</p>
+  </footer>
+
   <script type="module" src="js/ui/planner.js"></script>
+  <script type="module" src="js/ui/nav.js"></script>
 </body>
 </html>

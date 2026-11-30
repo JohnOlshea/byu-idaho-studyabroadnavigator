@@ -1,24 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="StudyAbroad Navigator helps Nigerian students search universities abroad, compare costs in Naira, check weather and plan their move.">
-  <meta name="description"
-    content="StudyAbroad Navigator - Compare universities, costs in Naira, and climate for Nigerian students.">
+  <meta name="author" content="John Akala">
   <title>StudyAbroad Navigator | Find Your University Abroad</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/animations.css">
 </head>
-
 <body>
   <a href="#main" class="skip-link">Skip to main content</a>
+
   <header>
     <nav aria-label="Main navigation">
       <a href="index.html" class="logo">StudyAbroad Navigator</a>
-      <ul>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-label="Open menu" aria-controls="primary-menu">
+        <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
+      <ul class="nav-links" id="primary-menu">
         <li><a href="index.html" aria-current="page">Home</a></li>
         <li><a href="compare.html">Compare</a></li>
         <li><a href="shortlist.html">Saved <span id="savedCount">0</span></a></li>
@@ -28,52 +29,248 @@
   </header>
 
   <main id="main">
-    <section class="hero">
-      <h1>Find where you will study abroad</h1>
-      <p>Compare universities, cost in Naira, and climate — before you apply.</p>
 
-      <form id="searchForm">
+    <!-- HERO -->
+    <section class="hero">
+      <p class="hero-eyebrow">For Nigerian students planning to study abroad</p>
+      <h1>Find where you will study abroad</h1>
+      <p class="hero-sub">Search universities, see the real cost in Naira, check the climate, and plan the move — all in one place.</p>
+
+      <form id="searchForm" class="search-form">
         <label for="searchInput">Search by university or country</label>
-        <input id="searchInput" type="search" placeholder="e.g. Canada, Toronto, University of Alberta"
-          autocomplete="off">
-        <button type="submit">Search</button>
+        <div class="search-row">
+          <input id="searchInput" type="search" placeholder="e.g. Canada, Toronto, University of Alberta" autocomplete="off">
+          <button type="submit">Search</button>
+        </div>
       </form>
 
-      <div style="margin-top:1rem;">
-        <label for="sortSelect">Sort</label>
-        <select id="sortSelect">
-          <option value="az">Name: A → Z</option>
-          <option value="za">Name: Z → A</option>
-          <option value="state">State / Province</option>
-        </select>
-
-        <label for="filterInput" style="margin-left:1rem;">Filter results</label>
-        <input id="filterInput" type="text" placeholder="e.g. Alberta" style="width:180px;">
-        <button type="button" id="clearFilterBtn"
-          style="background:#fff;color:var(--navy);border:1px solid rgba(255,255,255,.4);">Clear</button>
-      </div>
-
-      <div style="margin-top:1rem;">
-        <span>Recent: </span><span id="recentSearches"></span>
-        <button type="button" id="clearRecentBtn"
-          style="background:transparent;border:0;color:#fff;text-decoration:underline;padding:0;">Clear recent</button>
-      </div>
-
-      <p>Try: <button type="button" class="chip" data-q="Canada">Canada</button> <button type="button" class="chip"
-          data-q="Germany">Germany</button> <button type="button" class="chip" data-q="United Kingdom">United
-          Kingdom</button></p>
+      <p class="quick-search">
+        <span class="quick-search-label">Popular:</span>
+        <button type="button" class="chip" data-q="Canada">Canada</button>
+        <button type="button" class="chip" data-q="Germany">Germany</button>
+        <button type="button" class="chip" data-q="United Kingdom">United Kingdom</button>
+        <button type="button" class="chip" data-q="Australia">Australia</button>
+      </p>
     </section>
 
-    <section aria-live="polite">
-      <p id="status" role="status"></p>
+    <!-- STATS -->
+    <section class="stats" aria-label="What this app does">
+      <div class="stat"><strong>3</strong><span>Live data sources</span></div>
+      <div class="stat"><strong>₦</strong><span>Costs shown in Naira</span></div>
+      <div class="stat"><strong>0</strong><span>Account needed</span></div>
+      <div class="stat"><strong>100%</strong><span>Free to use</span></div>
+    </section>
+
+    <!-- RESULTS -->
+    <section aria-live="polite" class="results-section">
+      <div class="results-head">
+        <h2>Search results</h2>
+        <p id="status" role="status">Try a country above, or search for a university.</p>
+      </div>
+
+      <div class="results-controls">
+        <div class="control-group">
+          <label for="sortSelect">Sort</label>
+          <select id="sortSelect">
+            <option value="az">Name: A → Z</option>
+            <option value="za">Name: Z → A</option>
+            <option value="state">State / Province</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="filterInput">Filter results</label>
+          <input id="filterInput" type="text" placeholder="e.g. Alberta">
+        </div>
+        <button type="button" id="clearFilterBtn" class="btn-secondary">Clear filter</button>
+      </div>
+
+      <div class="hero-meta">
+        <span class="recent-label">Recent:</span>
+        <span id="recentSearches"></span>
+        <button type="button" id="clearRecentBtn" class="text-button-dark">Clear recent</button>
+      </div>
+
       <div id="results" class="grid"></div>
     </section>
+
+    <!-- DESTINATIONS — picture cards like Dribbble, using flag images -->
+    <section class="section">
+      <p class="section-eyebrow">Discover your ideal</p>
+      <h2 class="section-title">Discover your ideal study destination</h2>
+      <p class="section-sub">Tap a country to search its universities instantly.</p>
+
+      <div class="dest-grid">
+        <button type="button" class="dest-card" data-q="Canada">
+          <img src="https://flagcdn.com/w640/ca.png" alt="Flag of Canada" loading="lazy">
+          <span class="dest-body">
+            <span class="dest-tag">Study</span>
+            <span><strong>Canada</strong></span>
+            <span>Popular for undergrad and postgrad, with many universities across every province.</span>
+            <span class="dest-meta"><span>Ottawa<small>Capital</small></span><span>CAD<small>Currency</small></span></span>
+          </span>
+        </button>
+
+        <button type="button" class="dest-card" data-q="United Kingdom">
+          <img src="https://flagcdn.com/w640/gb.png" alt="Flag of the United Kingdom" loading="lazy">
+          <span class="dest-body">
+            <span class="dest-tag">Study</span>
+            <span><strong>United Kingdom</strong></span>
+            <span>Shorter degrees, world-known universities, and cities with large student communities.</span>
+            <span class="dest-meta"><span>London<small>Capital</small></span><span>GBP<small>Currency</small></span></span>
+          </span>
+        </button>
+
+        <button type="button" class="dest-card" data-q="Australia">
+          <img src="https://flagcdn.com/w640/au.png" alt="Flag of Australia" loading="lazy">
+          <span class="dest-body">
+            <span class="dest-tag">Study</span>
+            <span><strong>Australia</strong></span>
+            <span>Strong universities, warm climate in most cities, and a clear student pathway.</span>
+            <span class="dest-meta"><span>Canberra<small>Capital</small></span><span>AUD<small>Currency</small></span></span>
+          </span>
+        </button>
+
+        <button type="button" class="dest-card" data-q="Germany">
+          <img src="https://flagcdn.com/w640/de.png" alt="Flag of Germany" loading="lazy">
+          <span class="dest-body">
+            <span class="dest-tag">Study</span>
+            <span><strong>Germany</strong></span>
+            <span>Low or no tuition at many public universities, especially for technical courses.</span>
+            <span class="dest-meta"><span>Berlin<small>Capital</small></span><span>EUR<small>Currency</small></span></span>
+          </span>
+        </button>
+
+        <button type="button" class="dest-card" data-q="France">
+          <img src="https://flagcdn.com/w640/fr.png" alt="Flag of France" loading="lazy">
+          <span class="dest-body">
+            <span class="dest-tag">Study</span>
+            <span><strong>France</strong></span>
+            <span>Affordable public universities and a large choice of English-taught programmes.</span>
+            <span class="dest-meta"><span>Paris<small>Capital</small></span><span>EUR<small>Currency</small></span></span>
+          </span>
+        </button>
+
+        <button type="button" class="dest-card" data-q="Netherlands">
+          <img src="https://flagcdn.com/w640/nl.png" alt="Flag of the Netherlands" loading="lazy">
+          <span class="dest-body">
+            <span class="dest-tag">Study</span>
+            <span><strong>Netherlands</strong></span>
+            <span>One of the most English-friendly countries in Europe for international students.</span>
+            <span class="dest-meta"><span>Amsterdam<small>Capital</small></span><span>EUR<small>Currency</small></span></span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SERVICES — horizontal rows, no tilt -->
+    <section class="section">
+      <p class="section-eyebrow">Our services</p>
+      <h2 class="section-title">Find the right path abroad.</h2>
+
+      <div class="service-list">
+        <article class="service-row">
+          <span class="service-num">01</span>
+          <h3>Study<br>Abroad</h3>
+          <p>Explore universities, compare countries, and see the real cost in Naira before you apply.</p>
+          <button type="button" class="pill-btn" data-q="Canada">Search universities →</button>
+        </article>
+        <article class="service-row">
+          <span class="service-num">02</span>
+          <h3>Compare<br>Destinations</h3>
+          <p>Put two or three countries side by side — capital, currency, climate and estimated tuition.</p>
+          <a class="pill-btn" href="compare.html">Compare →</a>
+        </article>
+        <article class="service-row">
+          <span class="service-num">03</span>
+          <h3>Move<br>Planner</h3>
+          <p>Passport, admission, visa, housing and flights — tick them off with a progress bar.</p>
+          <a class="pill-btn" href="planner.html">Open planner →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- WHO IT'S FOR — split, one picture -->
+    <section class="section">
+      <p class="section-eyebrow">Who it's for</p>
+      <h2 class="section-title">Who these tools are for.</h2>
+
+      <div class="who-grid">
+        <div>
+          <h3>International opportunities are suitable for:</h3>
+          <ul class="who-checklist">
+            <li>Students looking to study at international institutions</li>
+            <li>Parents and sponsors who need a clear Naira budget</li>
+            <li>School leavers comparing Canada vs Germany vs UK</li>
+            <li>Anyone planning a first move abroad step by step</li>
+          </ul>
+          <p>Whether you are planning your first trip or your next big move, this app helps you find an option that fits your goals.</p>
+          <a class="btn" href="planner.html">Start planning →</a>
+        </div>
+        <div class="who-visual">
+          <img src="https://flagcdn.com/w1280/gb.png" alt="Flag of the United Kingdom, one of the popular study destinations" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <!-- STEPS -->
+    <section class="section">
+      <p class="section-eyebrow">How we support you</p>
+      <h2 class="section-title">Guidance that feels personal, not complicated.</h2>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <span>Step — 01</span>
+          <h3>Search</h3>
+          <p>Find universities by name or country.</p>
+          <span class="step-tag">Free • No account</span>
+        </article>
+        <article class="step-card">
+          <span>Step — 02</span>
+          <h3>Check cost in Naira</h3>
+          <p>Convert tuition to Naira with live rates.</p>
+          <span class="step-tag">Live rates</span>
+        </article>
+        <article class="step-card">
+          <span>Step — 03</span>
+          <h3>Compare</h3>
+          <p>Compare 2–3 options side by side.</p>
+          <span class="step-tag">Side by side</span>
+        </article>
+        <article class="step-card">
+          <span>Step — 04</span>
+          <h3>Plan the move</h3>
+          <p>Save, share, and tick off your checklist.</p>
+          <span class="step-tag">Saved in browser</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+      <h2>Found a university you like?</h2>
+      <p>Save it, compare it, then plan the move step by step.</p>
+      <a class="btn btn-light" href="planner.html">Start planning →</a>
+    </section>
+
   </main>
 
-  <footer>
-    <p>Estimates only. Check official university websites for fees.</p>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <a href="index.html" class="logo">StudyAbroad Navigator</a>
+        <p>Compare universities, costs in Naira, and climate — before you apply.</p>
+      </div>
+      <nav aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="compare.html">Compare</a>
+        <a href="shortlist.html">Saved</a>
+        <a href="planner.html">Planner</a>
+      </nav>
+    </div>
+    <p class="footer-note">Estimates only. Check official university websites for fees. Data from public APIs.</p>
   </footer>
-  <script type="module" src="js/ui/render.js"></script>
-</body>
 
+  <script type="module" src="js/ui/render.js"></script>
+  <script type="module" src="js/ui/nav.js"></script>
+</body>
 </html>
