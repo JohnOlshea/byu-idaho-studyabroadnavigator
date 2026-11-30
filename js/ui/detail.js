@@ -1,6 +1,9 @@
 // Detail — country info + weather + cost in Naira + save to shortlist
 // Reads ?country=...&name=... from the URL.
+// W7-05: REST Countries v3 is deprecated (returns version_deprecated error),
+// so Detail now uses CountriesNow + 【entity-World Bank¦canonical_name=World Bank】 via js/api/countries.js.
 import { Store } from "../state/store.js";
+import { getCountry, getCountryExtras } from "../api/countries.js";
 
 const status = document.getElementById("status");
 const detailEl = document.getElementById("detail");
@@ -16,14 +19,11 @@ const countryName = params.get("country") || "";
 const uniName = params.get("name") || "";
 
 const store = new Store("studyabroad-shortlist", []);
-
-// --- Saved badge: show the real count when the page loads ---
 const savedCount = document.getElementById("savedCount");
 if (savedCount) savedCount.textContent = store.all().length;
 
 let currencyCode = "USD";
 let currencySymbol = "$";
-let currentCountry = null;
 
 function updateSaveButton() {
   const alreadySaved = store.all().some(
@@ -42,71 +42,32 @@ async function loadCountry() {
   status.textContent = `Loading details for ${uniName || countryName}...`;
 
   try {
-    // W7-05 CORS fix: REST Countries has no Access-Control-Allow-Origin header
-    // for GitHub Pages origin, so direct fetch is blocked. Route through
-    // AllOrigins HTTPS proxy — same REST Countries JSON, just with CORS headers.
-    const restUrl = `https://restcountries.com/v3.1/name/${encodeURIComponent(countryName)}?fullText=true`;
+    // CountriesNow (capital) + World Bank (region, income, coords) via proxy
+    // CountriesNow (currency, flag) via proxy
+    const [country, extras] = await Promise.all([
+      getCountry(countryName),
+      getCountryExtras(countryName)
+    ]);
 
-    // Try in order: 1) AllOrigins  2) corsproxy.io  3) direct
-    // Different proxies work for different APIs — one of them will get through.
-    const attempts = [
-      `https://api.allorigins.win/raw?url=${encodeURIComponent(restUrl)}`,
-      `https://corsproxy.io/?url=${encodeURIComponent(restUrl)}`,
-      restUrl
-    ];
-
-    let data = null;
-    for (const url of attempts) {
-      try {
-        const res = await fetch(url);
-        if (!res.ok) continue;
-        const json = await res.json();
-        if (Array.isArray(json) && json[0]) { data = json; break; }
-      } catch {
-        // try next proxy
-      }
-    }
-    if (!data) throw new Error("Country not found");
-
-
-    currentCountry = data[0];
-
-    const capital = currentCountry.capital?.[0] || "—";
-    const region = currentCountry.region || "—";
-    const population = currentCountry.population
-      ? currentCountry.population.toLocaleString("en-NG")
-      : "—";
-
-    const currencies = currentCountry.currencies || {};
-    const firstCurrencyKey = Object.keys(currencies)[0];
-    if (firstCurrencyKey) {
-      currencyCode = firstCurrencyKey;
-      currencySymbol = currencies[firstCurrencyKey].symbol || firstCurrencyKey;
-    }
-
-    const languages = currentCountry.languages
-      ? Object.values(currentCountry.languages).join(", ")
-      : "—";
-
-    const flag = currentCountry.flags?.png || "";
-    const flagAlt = currentCountry.flags?.alt || `Flag of ${countryName}`;
+    currencyCode = extras.currencyCode || "USD";
+    currencySymbol = extras.currencyCode || currencyCode;
 
     detailEl.innerHTML = `
       <article class="card">
-        ${flag ? `<img src="${flag}" alt="${flagAlt}" width="320" height="200">` : ""}
+        ${extras.flag ? `<img src="${extras.flag}" alt="Flag of ${countryName}" width="320" height="200">` : ""}
         <h1>${uniName || countryName}</h1>
-        <p><strong>Country:</strong> ${countryName}</p>
-        <p><strong>Capital:</strong> ${capital}</p>
-        <p><strong>Region:</strong> ${region}</p>
-        <p><strong>Population:</strong> ${population}</p>
-        <p><strong>Currency:</strong> ${currencyCode} (${currencySymbol})</p>
-        <p><strong>Languages:</strong> ${languages}</p>
+        <p><strong>Country:</strong> ${country.name || countryName}</p>
+        <p><strong>Capital:</strong> ${country.capital || "—"}</p>
+        <p><strong>Region:</strong> ${country.region || "—"}</p>
+        <p><strong>Income Level:</strong> ${country.incomeLevel || "—"}</p>
+        <p><strong>Currency:</strong> ${currencyCode}</p>
       </article>
     `;
 
     status.textContent = "";
     updateSaveButton();
-    loadWeather(capital, countryName);
+    // Use lat/lon from World Bank directly — no geocoding call needed
+    loadWeather(country.capital, countryName, country.latitude, country.longitude);
   } catch {
     status.textContent = "Could not load country details. Check your connection and try again.";
     detailEl.innerHTML = `
@@ -118,8 +79,8 @@ async function loadCountry() {
   }
 }
 
-async function loadWeather(capital, country) {
-  if (!capital || capital === "—") {
+async function loadWeather(capital, country, lat, lon) {
+  if (lat == null || lon == null) {
     weatherEl.textContent = "Weather unavailable for this capital.";
     return;
   }
@@ -127,17 +88,9 @@ async function loadWeather(capital, country) {
   weatherEl.textContent = `Loading weather for ${capital}...`;
 
   try {
-    // 1. Geocode the capital to lat/lon
-    const geoRes = await fetch(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(capital)}&count=1&language=en&format=json`
-    );
-    const geoData = await geoRes.json();
-    const place = geoData.results?.[0];
-    if (!place) throw new Error("Place not found");
-
-    // 2. Fetch current weather
+    // Direct — Open-Meteo sends CORS headers, no proxy needed
     const weatherRes = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`
     );
     const weatherData = await weatherRes.json();
     const current = weatherData.current;
@@ -194,7 +147,6 @@ saveBtn.addEventListener("click", () => {
   });
   store.save();
 
-  // --- Saved badge: update it immediately after saving ---
   if (savedCount) savedCount.textContent = store.all().length;
 
   updateSaveButton();
