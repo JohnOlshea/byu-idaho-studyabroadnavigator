@@ -1,6 +1,91 @@
-/* animations.css - Week 7. Keep subtle. */
-@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.card{animation:fadeUp .35s ease both}
-.skeleton{background:linear-gradient(90deg,#eee,#f8f8f8,#eee);background-size:200% 100%;animation:shimmer 1.2s infinite}
-@keyframes shimmer{to{background-position:-200% 0}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Animations + Loading Skeletons - W7-01 - FIXED hover */
+
+/* Page fade-in */
+main {
+  animation: pageIn 0.35s ease-out both;
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards fade + rise when they appear */
+main .card {
+  animation: cardIn 0.35s ease-out both;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  will-change: transform;
+}
+main .card:nth-child(2) { animation-delay: 0.05s; }
+main .card:nth-child(3) { animation-delay: 0.1s; }
+main .card:nth-child(4) { animation-delay: 0.15s; }
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Card hover - lift slightly - stronger selector + !important to beat base.css */
+main .card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Buttons - press feel - target all buttons */
+main button, main .btn, header button, header .btn {
+  transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+}
+main button:hover, main .btn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+main button:active, main .btn:active {
+  transform: scale(0.97);
+}
+main button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Loading skeleton - shimmer effect */
+.skeleton {
+  background: linear-gradient(90deg, #E2E6EB 25%, #F0F2F5 50%, #E2E6EB 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+  color: transparent;
+  pointer-events: none;
+  min-height: 110px;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Accessibility - W7-02 */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--navy);
+  color: #fff;
+  padding: 0.75rem 1rem;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+/* Visible keyboard focus - never remove outline without replacing it */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
