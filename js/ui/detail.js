@@ -42,9 +42,11 @@ async function loadCountry() {
   status.textContent = `Loading details for ${uniName || countryName}...`;
 
   try {
-    const res = await fetch(
-      `https://restcountries.com/v3.1/name/${encodeURIComponent(countryName)}?fullText=true`
-    );
+    // W7-05 CORS fix: REST Countries has no Access-Control-Allow-Origin header
+    // for GitHub Pages origin, so direct fetch is blocked. Route through
+    // AllOrigins HTTPS proxy — same REST Countries JSON, just with CORS headers.
+    const restUrl = `https://restcountries.com/v3.1/name/${encodeURIComponent(countryName)}?fullText=true`;
+    const res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(restUrl)}`);
     if (!res.ok) throw new Error("Country not found");
     const data = await res.json();
     currentCountry = data[0];
