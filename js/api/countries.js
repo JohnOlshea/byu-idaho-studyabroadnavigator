@@ -2,8 +2,12 @@
 // Replaces REST Countries: v3/v4 deprecated, v5 requires API key.
 import { getCountryCode } from "./countryCodes.js";
 
+// W7-05 CORS fix: route ALL external fetches through AllOrigins HTTPS proxy.
+// CountriesNow / World Bank don't reliably send CORS headers for GitHub Pages origin,
+// so the browser blocks direct calls. Proxy returns the same JSON with CORS headers.
 async function fetchJSON(url) {
-  const res = await fetch(url);
+  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+  const res = await fetch(proxyUrl);
   if (!res.ok) throw new Error(`Failed: ${url}`);
   return res.json();
 }

@@ -85,7 +85,7 @@ async function loadCountry() {
     status.textContent = "";
     updateSaveButton();
     loadWeather(capital, countryName);
-  } catch (err) {
+  } catch {
     status.textContent = "Could not load country details. Check your connection and try again.";
     detailEl.innerHTML = `
       <article class="card">
